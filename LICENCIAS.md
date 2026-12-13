@@ -18,7 +18,7 @@ Este repositorio junta trabajo de varias personas. Todo se reparte **sin uso com
 
 ## Los `OCM-BIOS.DAT` (`manual/`, `automatico/`)
 
-Son BIOS de tarjeta montadas con las ROM del **OCM-SDBIOS Pack de KdL** (v3.8.1), que se reparten
+Son BIOS de tarjeta montadas con las ROM del **OCM-SDBIOS Pack de KdL** (v3.8.5), que se reparten
 con la licencia del pack: [licencias/OCM-SDBIOS-Pack-license.txt](licencias/OCM-SDBIOS-Pack-license.txt)
 (ESE MSX-SYSTEM3, © 2006 Kazuhiro Tsujikawa / ESE Artists' factory y © 2006 MSX association). En
 resumen: se puede redistribuir conservando el aviso, y **no se puede vender ni usar en un producto
@@ -26,8 +26,8 @@ o actividad comercial**. KdL añade que el contenido de su pack es solo para uso
 
 Dentro de cada `.DAT` hay además:
 
-- **Nextor 3.0 beta 2**, de Konamiman (Néstor Soriano), con el driver del MegaSD de KdL migrado a
-  la API de Nextor 3.
+- **Nextor 3.0.1**, de Konamiman (Néstor Soriano), con el driver OCM-MegaSDHC 1.5 de KdL
+  (`N3XTSD15.ROM`, tal como va en el pack).
 - **ESP8266 TCP/IP UNAPI BIOS 1.2**, de Oduvaldo Pavan Junior (ducasp).
 - **BASIC'n turbo 2.1** (X-BASIC) y las ROM de sistema del MSX2+ (FS-A1WSX), tal como van en el pack.
 - El menú de este repositorio, en el bloque del MSX-MUSIC.

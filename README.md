@@ -23,17 +23,21 @@ Los dos ficheros son idénticos salvo un byte (`0x2C789`: 0 = manual, 1 = autom�
 
 ## Qué lleva este `OCM-BIOS.DAT`
 
-Está montado con las ROM del [OCM-SDBIOS Pack v3.8.1 de KdL](https://gnogni.altervista.org/):
+Está montado con las ROM del [OCM-SDBIOS Pack v3.8.5 de KdL](https://gnogni.altervista.org/)
+(02/12/2026):
 
 - MSX2+ (la BIOS del FS-A1WSX), teclado con barra invertida.
-- **Nextor 3.0 beta 2** con el driver del MegaSD migrado a la API de Nextor 3.
+- **Nextor 3.0.1** con el driver OCM-MegaSDHC 1.5, tal como lo trae el pack (`N3XTSD15.ROM`).
 - BASIC'n turbo 2.1, el logo MSX de arranque y la BIOS WiFi del ESP8266 de Oduvaldo Pavan Junior.
 - El menú va en el bloque del MSX-MUSIC (slot 0-2). **Se pierde el `CALL MUSIC` del BASIC**; los
   juegos con FM suenan igual, porque usan el chip directamente.
 
-Como lleva el núcleo de **Nextor 3**, la tarjeta ha de tener los ficheros de sistema de Nextor 3
-(`NEXTOR.SYS` de la 3.0 y `COMMAND3.COM`). Si tu tarjeta es de Nextor 2.1 o quieres otro teclado u
-otro logo, usa el parche (más abajo) sobre tu propio `OCM-BIOS.DAT`.
+Como lleva el núcleo de **Nextor 3.0.1**, la tarjeta ha de tener sus ficheros de sistema
+(`NEXTOR.SYS` y `COMMAND3.COM` de la 3.0.1: están en el `N3XTOR.ZIP` del pack 3.8.5, y los pone
+MSX SD Maker al elegir Nextor 3). Si tu tarjeta es de Nextor 2.1 o quieres otro teclado u otro logo,
+usa el parche (más abajo) sobre tu propio `OCM-BIOS.DAT`.
+
+La v1.0 llevaba Nextor 3.0 beta 2 con un driver propio; la v1.1 solo cambia ese bloque de 128 KB.
 
 ## Instalación
 
@@ -72,9 +76,10 @@ de la flash; o vuelve a poner tu copia desde el PC. No se flashea nada.
 
 ## Estado
 
-- **Probado en un MSXBOOK** (13/12/2026): navegador, ESC al MSX-DOS, descargas con File-Hunter, ZIP,
-  lanzar juegos y la carga rápida.
-- **Sin probar en el aparato:** lanzar un `.DSK`, la versión automática, y otras máquinas OCM.
+- **Probado en un MSXBOOK** (13/12/2026, con la v1.0): navegador, ESC al MSX-DOS, descargas con
+  File-Hunter, ZIP, lanzar juegos y la carga rápida.
+- **Sin probar en el aparato:** la v1.1 (mismo menú, con el Nextor 3.0.1 del pack), lanzar un
+  `.DSK`, la versión automática, y otras máquinas OCM.
 - El resto está probado en un Z80 emulado con el MegaSD, la megaram y la tarjeta simulados
   (`tools/ocm_tb/banco_ocm.py`) y en openMSX con la BIOS real.
 
@@ -129,13 +134,15 @@ Neo...) with an **SD menu** that runs before the system boots: ROM/DSK browser w
 
 - [`manual/`](manual): the menu opens only when you power on holding **G** (or joystick 1
   Left + Fire). [`automatico/`](automatico): it opens at every boot; **ESC** continues to MSX-DOS.
-- Built from KdL's OCM-SDBIOS Pack v3.8.1: MSX2+ (FS-A1WSX BIOS, backslash keyboard),
-  **Nextor 3.0 beta 2**, BASIC'n turbo 2.1 and the ESP8266 WiFi BIOS. The card needs the Nextor 3
-  system files. `CALL MUSIC` is lost (FM games are not affected).
+- Built from KdL's OCM-SDBIOS Pack v3.8.5: MSX2+ (FS-A1WSX BIOS, backslash keyboard),
+  **Nextor 3.0.1** with the OCM-MegaSDHC 1.5 driver, BASIC'n turbo 2.1 and the ESP8266 WiFi BIOS.
+  The card needs the Nextor 3.0.1 system files (`NEXTOR.SYS`, `COMMAND3.COM`). `CALL MUSIC` is lost
+  (FM games are not affected).
 - Install: keep a copy of your `OCM-BIOS.DAT`, replace it in the root of the card, then power-cycle
   or long-press reset. Nothing is flashed.
 - To add the menu to your own `OCM-BIOS.DAT` (other keyboard, logo or Nextor 2.1):
   `python3 tools/ocm_parche.py dat parche/ocm_menu_en.ocmmenu YOUR.DAT OCM-BIOS.DAT [auto]`.
-- Tested on an MSXBOOK. Launching `.DSK` images, the automatic variant and other OCM machines are
-  untested on hardware.
+- The menu was tested on an MSXBOOK with v1.0 (Nextor 3.0 beta 2). v1.1 (Nextor 3.0.1 from the
+  pack), launching `.DSK` images, the automatic variant and other OCM machines are untested on
+  hardware.
 - Non-commercial use only; see [LICENCIAS.md](LICENCIAS.md).
