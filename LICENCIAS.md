@@ -1,5 +1,7 @@
 # Créditos y licencias
 
+*[English: LICENSES.md](LICENSES.md)*
+
 Este repositorio junta trabajo de varias personas. Todo se reparte **sin uso comercial**.
 
 ## El menú (`src/`, `tools/`, `parche/`)
@@ -16,7 +18,7 @@ Este repositorio junta trabajo de varias personas. Todo se reparte **sin uso com
 - **File-Hunter:** usa la API de [file-hunter.com](https://www.file-hunter.com/).
 - **`bin/asmsx.exe`** (asMSX, GPL-3.0) y **`bin/zx0.exe`** (ZX0, BSD-3-Clause) van para poder compilar.
 
-## Los `OCM-BIOS.DAT` (`manual/`, `automatico/`)
+## Los `OCM-BIOS.DAT` (`es/`, `en/`)
 
 Son BIOS de tarjeta montadas con las ROM del **OCM-SDBIOS Pack de KdL** (v3.8.5), que se reparten
 con la licencia del pack: [licencias/OCM-SDBIOS-Pack-license.txt](licencias/OCM-SDBIOS-Pack-license.txt)

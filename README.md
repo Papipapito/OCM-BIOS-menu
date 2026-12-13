@@ -1,148 +1,131 @@
 # OCM BIOS menu
 
-Una BIOS de tarjeta (`OCM-BIOS.DAT`) para las máquinas con firmware **OCM-PLD 3.4 o posterior**
-(1chipMSX, MSXBOOK, OneChipBook, Zemmix Neo y parecidas) con un **menú de la SD** que sale antes de
-que arranque el sistema:
+*[Español: LEEME.md](LEEME.md)*
 
-- Navegador de la tarjeta para lanzar **ROM** y **DSK**, con nombres largos, carpetas y FAT16.
-- **Ficheros ZIP**: un `.ZIP` se abre como una carpeta y sus ROM se descomprimen directas a la
-  megaram interna.
-- **File-Hunter** (tecla **F**): busca y descarga juegos por WiFi, con el ESP8266.
-- Carga rápida: una ROM de 128 KB entra en ~1,5 s.
+A card BIOS (`OCM-BIOS.DAT`) for machines running **OCM-PLD 3.4 or later** (1chipMSX, MSXBOOK,
+OneChipBook, Zemmix Neo and the like) with an **SD menu** that runs before the system boots:
 
-*English summary below.*
+- A card browser that launches **ROM** and **DSK** files, with long file names, folders and FAT16.
+- **ZIP files**: a `.ZIP` opens like a folder and its ROMs are inflated straight into the internal
+  megaram.
+- **File-Hunter** (**F** key): search and download games over WiFi, with the ESP8266.
+- Fast loading: a 128 KB ROM loads in about 1.5 s.
 
-## Las dos versiones
+## The versions
 
-| Carpeta | Cuándo sale el menú |
+Each `OCM-BIOS.DAT` comes in two languages (the menu texts) and two modes:
+
+| Mode | When the menu opens | English | Spanish |
+|---|---|---|---|
+| Manual | Only when you power on holding the **G** key (or joystick 1 Left + Fire). Otherwise the machine boots as usual. | [`en/manual/`](en/manual) | [`es/manual/`](es/manual) |
+| Automatic | At every boot. **ESC** continues to MSX-DOS or BASIC. | [`en/automatic/`](en/automatic) | [`es/automatico/`](es/automatico) |
+
+Manual and automatic are identical except for one byte (`0x2C789`: 0 = manual, 1 = automatic).
+Between languages only the menu changes (the MSX-MUSIC block and the File-Hunter piece in the
+Option-ROM).
+
+## What is in this `OCM-BIOS.DAT`
+
+It is built from the ROMs of [KdL's OCM-SDBIOS Pack v3.8.5](https://gnogni.altervista.org/)
+(2026-12-02):
+
+- MSX2+ (the FS-A1WSX BIOS), backslash keyboard.
+- **Nextor 3.0.1** with the OCM-MegaSDHC 1.5 driver, as shipped in the pack (`N3XTSD15.ROM`).
+- BASIC'n turbo 2.1, the MSX boot logo and Oduvaldo Pavan Junior's ESP8266 WiFi BIOS.
+- The menu lives in the MSX-MUSIC block (slot 0-2). **`CALL MUSIC` is lost in BASIC**; FM games
+  sound the same, because they drive the chip directly.
+
+Because it carries the **Nextor 3.0.1** kernel, the card needs its system files (`NEXTOR.SYS` and
+`COMMAND3.COM` 3.0.1: they are in the `N3XTOR.ZIP` of the 3.8.5 pack, and MSX SD Maker installs
+them when you choose Nextor 3). If your card uses Nextor 2.1, or you want another keyboard or logo,
+apply the patch (below) to your own `OCM-BIOS.DAT`.
+
+v1.0 carried Nextor 3.0 beta 2 with a custom driver; v1.1 only changed that 128 KB block, and v1.2
+adds the `.DAT` files with the menu in English (the Spanish ones are the same as in v1.1).
+
+## Installation
+
+1. Start from a card that already boots your machine (made with KdL's `sdcreate` or with
+   [MSX SD Maker](https://github.com/Papipapito/SD_Maker)) and **keep a copy of its `OCM-BIOS.DAT`**.
+2. Copy the `OCM-BIOS.DAT` from `en/manual/` or `en/automatic/` over it (or the ones in `es/`, with
+   the menu in Spanish). It must sit in the root, with its 512 KB contiguous: on a freshly made
+   card, replacing the file is enough.
+3. Power off completely, or do the **long press on reset**: a normal reset does not reload the BIOS.
+
+If something goes wrong: long-press reset and click once more during the initial blinking to boot
+the BIOS in the flash; or put your copy back from the PC. Nothing is flashed.
+
+## Usage
+
+| Key | What it does |
 |---|---|
-| [`manual/`](manual) | Solo si enciendes con la tecla **G** pulsada (o joystick 1 Izquierda + Disparo 1). Si no, la máquina arranca como siempre. |
-| [`automatico/`](automatico) | En cada arranque. **ESC** sigue al MSX-DOS o al BASIC. |
+| Cursors | Move (left/right: page) |
+| RETURN | Open a folder or ZIP, or load the ROM/DSK; RETURN again to launch |
+| BACKSPACE | Previous folder (or leave the ZIP) |
+| R / D / A | Show only ROM, only DSK, or everything |
+| TAB | Change partition |
+| M | On the launch screen: change the mapper |
+| F | File-Hunter: search and download over WiFi |
+| W | WiFi setup (the ESP8266 menu) |
+| H | Help |
+| ESC | Boot the system |
 
-Los dos ficheros son idénticos salvo un byte (`0x2C789`: 0 = manual, 1 = automático).
+- **Folders:** up to 112 entries per folder (folders, ROM, DSK and ZIP).
+- **ZIP:** DEFLATE or stored entries, up to 2 MB. Only ROMs are listed. The CRC is not checked.
+  A 128 KB ROM takes about 13 s; it cannot be cancelled.
+- **Mappers:** the internal megaram does SCC, ASCII8 and ASCII16. Konami games without SCC are
+  patched while loading so that they use the SCC registers; some may not work.
+- **File-Hunter:** needs the ESP8266. Downloads go to the `FHUNT` folder of the card (FAT16).
+  Without an ESP, a search takes a bit over a minute to report the error.
+- **DSK:** mounted with Nextor's disk emulation. The image must not be fragmented.
 
-## Qué lleva este `OCM-BIOS.DAT`
+## Status
 
-Está montado con las ROM del [OCM-SDBIOS Pack v3.8.5 de KdL](https://gnogni.altervista.org/)
-(02/12/2026):
+- **Tested on an MSXBOOK** (2026-12-13, with v1.0, Spanish menu): browser, ESC to MSX-DOS,
+  File-Hunter downloads, ZIP, launching games and fast loading.
+- **Not tested on hardware:** the `.DAT` files with the pack's Nextor 3.0.1 (same menu), the
+  English menu, launching a `.DSK`, the automatic version, and other OCM machines.
+- Everything else is tested on an emulated Z80 with a simulated MegaSD, megaram and card
+  (`tools/ocm_tb/banco_ocm.py`) and in openMSX with the real BIOS.
 
-- MSX2+ (la BIOS del FS-A1WSX), teclado con barra invertida.
-- **Nextor 3.0.1** con el driver OCM-MegaSDHC 1.5, tal como lo trae el pack (`N3XTSD15.ROM`).
-- BASIC'n turbo 2.1, el logo MSX de arranque y la BIOS WiFi del ESP8266 de Oduvaldo Pavan Junior.
-- El menú va en el bloque del MSX-MUSIC (slot 0-2). **Se pierde el `CALL MUSIC` del BASIC**; los
-  juegos con FM suenan igual, porque usan el chip directamente.
+## The menu in your own `OCM-BIOS.DAT`
 
-Como lleva el núcleo de **Nextor 3.0.1**, la tarjeta ha de tener sus ficheros de sistema
-(`NEXTOR.SYS` y `COMMAND3.COM` de la 3.0.1: están en el `N3XTOR.ZIP` del pack 3.8.5, y los pone
-MSX SD Maker al elegir Nextor 3). Si tu tarjeta es de Nextor 2.1 o quieres otro teclado u otro logo,
-usa el parche (más abajo) sobre tu propio `OCM-BIOS.DAT`.
-
-La v1.0 llevaba Nextor 3.0 beta 2 con un driver propio; la v1.1 solo cambia ese bloque de 128 KB.
-
-## Instalación
-
-1. Parte de una tarjeta que ya arranque tu máquina (hecha con el `sdcreate` de KdL o con
-   [MSX SD Maker](https://github.com/Papipapito/SD_Maker)) y **guarda una copia de su `OCM-BIOS.DAT`**.
-2. Copia encima el `OCM-BIOS.DAT` de `manual/` o de `automatico/`. Ha de quedar en la raíz, y los
-   512 KB seguidos: en una tarjeta recién hecha basta con sustituir el fichero.
-3. Apaga del todo, o haz la **pulsación larga del reset**: un reset normal no recarga la BIOS.
-
-Si algo va mal: pulsación larga del reset y un clic más durante el parpadeo inicial arranca la BIOS
-de la flash; o vuelve a poner tu copia desde el PC. No se flashea nada.
-
-## Uso
-
-| Tecla | Qué hace |
-|---|---|
-| Cursores | Moverse (izquierda/derecha: página) |
-| RETURN | Abrir carpeta o ZIP, o cargar la ROM/DSK; otra vez RETURN para lanzar |
-| BACKSPACE | Carpeta anterior (o salir del ZIP) |
-| R / D / A | Ver solo ROM, solo DSK o todo |
-| TAB | Cambiar de partición |
-| M | En la pantalla de lanzar: cambiar el mapper |
-| F | File-Hunter: buscar y descargar por WiFi |
-| W | Configurar el WiFi (el menú del ESP8266) |
-| H | Ayuda |
-| ESC | Arrancar el sistema |
-
-- **Carpetas:** hasta 112 entradas por carpeta (carpetas, ROM, DSK y ZIP).
-- **ZIP:** entradas con DEFLATE o sin comprimir, de hasta 2 MB. Solo se listan las ROM. No se
-  comprueba el CRC. Una ROM de 128 KB tarda unos 13 s; no se puede cancelar.
-- **Mappers:** la megaram interna hace SCC, ASCII8 y ASCII16. Los juegos Konami sin SCC se parchean
-  al cargarlos para que usen los registros del SCC; alguno puede no ir.
-- **File-Hunter:** necesita el ESP8266. Las descargas van a la carpeta `FHUNT` de la tarjeta (FAT16).
-  Sin ESP, la búsqueda tarda algo más de un minuto en dar el error.
-- **DSK:** se montan con la emulación de disco de Nextor. La imagen ha de estar sin fragmentar.
-
-## Estado
-
-- **Probado en un MSXBOOK** (13/12/2026, con la v1.0): navegador, ESC al MSX-DOS, descargas con
-  File-Hunter, ZIP, lanzar juegos y la carga rápida.
-- **Sin probar en el aparato:** la v1.1 (mismo menú, con el Nextor 3.0.1 del pack), lanzar un
-  `.DSK`, la versión automática, y otras máquinas OCM.
-- El resto está probado en un Z80 emulado con el MegaSD, la megaram y la tarjeta simulados
-  (`tools/ocm_tb/banco_ocm.py`) y en openMSX con la BIOS real.
-
-## El menú en tu propio `OCM-BIOS.DAT`
-
-En [`parche/`](parche) está el menú solo, sin nada de las ROM de sistema (castellano e inglés):
+[`parche/`](parche) holds the menu alone, with nothing from the system ROMs (English and Spanish):
 
 ```
-python3 tools/ocm_parche.py dat parche/ocm_menu_es.ocmmenu TU.DAT OCM-BIOS.DAT          # manual
-python3 tools/ocm_parche.py dat parche/ocm_menu_es.ocmmenu TU.DAT OCM-BIOS.DAT auto     # automático
+python3 tools/ocm_parche.py dat parche/ocm_menu_en.ocmmenu YOUR.DAT OCM-BIOS.DAT          # manual
+python3 tools/ocm_parche.py dat parche/ocm_menu_en.ocmmenu YOUR.DAT OCM-BIOS.DAT auto     # automatic
 ```
 
-Vale para un `.DAT` de MSX2+ para OCM-PLD 3.4 o posterior cuyo bloque MSX-MUSIC sea la
-`MSX2PMUS.ROM` del pack. El File-Hunter solo entra si la Option-ROM es la BIOS del ESP8266 y tiene
-libre el hueco de `6880h`.
+It works on an MSX2+ `.DAT` for OCM-PLD 3.4 or later whose MSX-MUSIC block is the pack's
+`MSX2PMUS.ROM`. File-Hunter only goes in if the Option-ROM is the ESP8266 BIOS and its gap at
+`6880h` is free.
 
-## Compilar
+## Building
 
-Hace falta el OCM-SDBIOS Pack de KdL (de ahí sale la `MSX2PMUS.ROM` base), Git Bash y Python 3:
+You need KdL's OCM-SDBIOS Pack (the base `MSX2PMUS.ROM` comes from it), Git Bash and Python 3:
 
 ```
-OCM_PACK="ruta/al/OCM-SDBIOS Pack" ./build.sh ocm ocm_en
+OCM_PACK="path/to/OCM-SDBIOS Pack" ./build.sh ocm ocm_en
 ```
 
-Sale `out/bios_ocm.bin` (manual), `out/bios_ocm_auto.bin`, el trozo del File-Hunter para la
-Option-ROM (`out/bios_ocm_fhopt.bin`) y los parches. `tools/patch_ocmbios.py` los mete en un `.DAT`.
-El menú comparte fuente con el del MSXnano y el del
-[Goa'uld SD](https://github.com/Papipapito/MSXgoauldSD_menu): aquí se compila con `OCM=1`.
+This produces `out/bios_ocm_en.bin` (manual), `out/bios_ocm_auto_en.bin`, the File-Hunter piece for
+the Option-ROM (`out/bios_ocm_en_fhopt.bin`) and the patches; the files without `_en` are the
+Spanish ones. `tools/patch_ocmbios.py` puts them into a `.DAT`. The menu shares its source with
+the MSXnano one and the [Goa'uld SD](https://github.com/Papipapito/MSXgoauldSD_menu) one: here it
+is built with `OCM=1`. Source comments are in Spanish.
 
-- `src/menu_ocm.asm`: el arranque (manual o automático) y el directorio de módulos.
-- `src/sd_megasd.asm`: la tarjeta por el MegaSD.
-- `src/zip.asm`, `src/zip_core.asm`: los ZIP y DEFLATE.
-- `src/overlay.asm`, `src/ovl_loader.asm`: File-Hunter y ZIP no caben a la vez en la RAM del menú y
-  se cargan por turnos.
-- `tools/ocm_tb/banco_ocm.py`: el banco de pruebas (en Linux o WSL, con `pip install z80`).
+- `src/menu_ocm.asm`: the boot code (manual or automatic) and the module directory.
+- `src/sd_megasd.asm`: the card through the MegaSD.
+- `src/zip.asm`, `src/zip_core.asm`: ZIP files and DEFLATE.
+- `src/overlay.asm`, `src/ovl_loader.asm`: File-Hunter and ZIP do not fit together in the menu's
+  RAM and are loaded in turns.
+- `tools/ocm_tb/banco_ocm.py`: the test bench (on Linux or WSL, with `pip install z80`).
 
-## Créditos y licencias
+## Credits and licences
 
-Ver [LICENCIAS.md](LICENCIAS.md). En corto: el menú es GPL-3.0 (deriva del menú del
-[Goa'uld SD de jabadiagm](https://github.com/jabadiagm/MSXgoauldSD_tn20k)); la capa de la tarjeta
-viene del driver OCM-MegaSDHC de KdL y Manuel Pazos; las ROM del `.DAT` son del OCM-SDBIOS Pack de
-KdL y se reparten como él: **sin uso comercial**. MSX es una marca de MSX Licensing Corporation.
-
----
-
-## English
-
-A card BIOS (`OCM-BIOS.DAT`) for **OCM-PLD 3.4+** machines (1chipMSX, MSXBOOK, OneChipBook, Zemmix
-Neo...) with an **SD menu** that runs before the system boots: ROM/DSK browser with long file names,
-**ZIP files** opened as folders (ROMs are inflated straight into the internal megaram),
-**File-Hunter** downloads over WiFi (ESP8266) and fast loading.
-
-- [`manual/`](manual): the menu opens only when you power on holding **G** (or joystick 1
-  Left + Fire). [`automatico/`](automatico): it opens at every boot; **ESC** continues to MSX-DOS.
-- Built from KdL's OCM-SDBIOS Pack v3.8.5: MSX2+ (FS-A1WSX BIOS, backslash keyboard),
-  **Nextor 3.0.1** with the OCM-MegaSDHC 1.5 driver, BASIC'n turbo 2.1 and the ESP8266 WiFi BIOS.
-  The card needs the Nextor 3.0.1 system files (`NEXTOR.SYS`, `COMMAND3.COM`). `CALL MUSIC` is lost
-  (FM games are not affected).
-- Install: keep a copy of your `OCM-BIOS.DAT`, replace it in the root of the card, then power-cycle
-  or long-press reset. Nothing is flashed.
-- To add the menu to your own `OCM-BIOS.DAT` (other keyboard, logo or Nextor 2.1):
-  `python3 tools/ocm_parche.py dat parche/ocm_menu_en.ocmmenu YOUR.DAT OCM-BIOS.DAT [auto]`.
-- The menu was tested on an MSXBOOK with v1.0 (Nextor 3.0 beta 2). v1.1 (Nextor 3.0.1 from the
-  pack), launching `.DSK` images, the automatic variant and other OCM machines are untested on
-  hardware.
-- Non-commercial use only; see [LICENCIAS.md](LICENCIAS.md).
+See [LICENSES.md](LICENSES.md). In short: the menu is GPL-3.0 (it derives from the menu of
+[jabadiagm's Goa'uld SD](https://github.com/jabadiagm/MSXgoauldSD_tn20k)); the card layer comes from
+the OCM-MegaSDHC driver by KdL and Manuel Pazos; the ROMs in the `.DAT` come from KdL's OCM-SDBIOS
+Pack and are distributed the way he does: **no commercial use**. MSX is a trademark of MSX
+Licensing Corporation.
