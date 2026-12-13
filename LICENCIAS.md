@@ -4,19 +4,18 @@
 
 Este repositorio junta trabajo de varias personas. Todo se reparte **sin uso comercial**.
 
-## El menú (`src/`, `tools/`, `parche/`)
+## El menú
 
 - **Licencia:** GPL-3.0 ([LICENSE](LICENSE)).
 - **Origen:** el menú de ajustes del
   [Goa'uld SD de jabadiagm](https://github.com/jabadiagm/MSXgoauldSD_tn20k) (GPL-3.0), ampliado con el
   navegador de la SD del MSXnano, el File-Hunter, los ZIP y el soporte del OCM.
-- **`src/sd_megasd.asm`** (la tarjeta por el MegaSD): la capa SPI viene del *OCM-MegaSDHC disk driver
+- **La tarjeta por el MegaSD**: la capa SPI viene del *OCM-MegaSDHC disk driver
   for Nextor* de **KdL**, basado a su vez en el driver de la *MegaFlashROM SCC+ SD* de
   **Manuel Pazos**. KdL publica su fuente dentro del OCM-SDBIOS Pack, bajo la licencia de ese pack
   (ver abajo), que no permite el uso comercial.
-- **`src/dzx0_standard.asm`:** descompresor ZX0 de Einar Saukas y Urusergi (BSD-3-Clause).
+- **Descompresor:** ZX0 de Einar Saukas y Urusergi (BSD-3-Clause).
 - **File-Hunter:** usa la API de [file-hunter.com](https://www.file-hunter.com/).
-- **`bin/asmsx.exe`** (asMSX, GPL-3.0) y **`bin/zx0.exe`** (ZX0, BSD-3-Clause) van para poder compilar.
 
 ## Los `OCM-BIOS.DAT` (`es/`, `en/`)
 

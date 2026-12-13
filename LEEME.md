@@ -37,8 +37,7 @@ Está montado con las ROM del [OCM-SDBIOS Pack v3.8.5 de KdL](https://gnogni.alt
 
 Como lleva el núcleo de **Nextor 3.0.1**, la tarjeta ha de tener sus ficheros de sistema
 (`NEXTOR.SYS` y `COMMAND3.COM` de la 3.0.1: están en el `N3XTOR.ZIP` del pack 3.8.5, y los pone
-MSX SD Maker al elegir Nextor 3). Si tu tarjeta es de Nextor 2.1 o quieres otro teclado u otro logo,
-usa el parche (más abajo) sobre tu propio `OCM-BIOS.DAT`.
+MSX SD Maker al elegir Nextor 3).
 
 La v1.0 llevaba Nextor 3.0 beta 2 con un driver propio; la v1.1 solo cambió ese bloque de 128 KB, y
 la v1.2 añade los `.DAT` con el menú en inglés (los de castellano son los mismos de la v1.1).
@@ -85,41 +84,8 @@ de la flash; o vuelve a poner tu copia desde el PC. No se flashea nada.
   File-Hunter, ZIP, lanzar juegos y la carga rápida.
 - **Sin probar en el aparato:** los `.DAT` con el Nextor 3.0.1 del pack (mismo menú), el menú en
   inglés, lanzar un `.DSK`, la versión automática, y otras máquinas OCM.
-- El resto está probado en un Z80 emulado con el MegaSD, la megaram y la tarjeta simulados
-  (`tools/ocm_tb/banco_ocm.py`) y en openMSX con la BIOS real.
-
-## El menú en tu propio `OCM-BIOS.DAT`
-
-En [`parche/`](parche) está el menú solo, sin nada de las ROM de sistema (castellano e inglés):
-
-```
-python3 tools/ocm_parche.py dat parche/ocm_menu_es.ocmmenu TU.DAT OCM-BIOS.DAT          # manual
-python3 tools/ocm_parche.py dat parche/ocm_menu_es.ocmmenu TU.DAT OCM-BIOS.DAT auto     # automático
-```
-
-Vale para un `.DAT` de MSX2+ para OCM-PLD 3.4 o posterior cuyo bloque MSX-MUSIC sea la
-`MSX2PMUS.ROM` del pack. El File-Hunter solo entra si la Option-ROM es la BIOS del ESP8266 y tiene
-libre el hueco de `6880h`.
-
-## Compilar
-
-Hace falta el OCM-SDBIOS Pack de KdL (de ahí sale la `MSX2PMUS.ROM` base), Git Bash y Python 3:
-
-```
-OCM_PACK="ruta/al/OCM-SDBIOS Pack" ./build.sh ocm ocm_en
-```
-
-Sale `out/bios_ocm.bin` (manual), `out/bios_ocm_auto.bin`, el trozo del File-Hunter para la
-Option-ROM (`out/bios_ocm_fhopt.bin`) y los parches. `tools/patch_ocmbios.py` los mete en un `.DAT`.
-El menú comparte fuente con el del MSXnano y el del
-[Goa'uld SD](https://github.com/Papipapito/MSXgoauldSD_menu): aquí se compila con `OCM=1`.
-
-- `src/menu_ocm.asm`: el arranque (manual o automático) y el directorio de módulos.
-- `src/sd_megasd.asm`: la tarjeta por el MegaSD.
-- `src/zip.asm`, `src/zip_core.asm`: los ZIP y DEFLATE.
-- `src/overlay.asm`, `src/ovl_loader.asm`: File-Hunter y ZIP no caben a la vez en la RAM del menú y
-  se cargan por turnos.
-- `tools/ocm_tb/banco_ocm.py`: el banco de pruebas (en Linux o WSL, con `pip install z80`).
+- El resto está probado en un Z80 emulado con el MegaSD, la megaram y la tarjeta simulados,
+  y en openMSX con la BIOS real.
 
 ## Créditos y licencias
 
