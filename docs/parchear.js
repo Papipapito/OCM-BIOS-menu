@@ -91,8 +91,8 @@ var OcmMenu = (function () {
   }
 
   function analizar(dat, D) {
-    var P = preparar(D), r = { ok: false, motivo: "", menu: null, modo: null, main: null, sub: false, disco: null,
-                               wifi: false, hueco: null, fileHunter: false, avisos: [] };
+    var P = preparar(D), r = { ok: false, motivo: "", menu: null, version: null, modo: null, main: null, sub: false,
+                               disco: null, wifi: false, hueco: null, viejo: 0, fileHunter: false, avisos: [] };
     if (dat.length !== TAM) { r.motivo = "tamano"; return r; }
     var mus = dat.subarray(MUSIC, MUSIC + 16 * K), tapada = new Uint8Array(mus);
     D.music.zonas.forEach(function (z) { tapada.fill(0, z[0], z[0] + z[1]); });
@@ -109,6 +109,12 @@ var OcmMenu = (function () {
         D.music.zonas.forEach(function (z, i) { if (!igual(mus, z[0], P.idiomas[n].music[i], D.music.modo)) todo = false; });
         if (todo) r.menu = n;
       });
+      if (r.menu === "otro") {            // el menu de una version anterior que se conoce por su huella?
+        var sinModo = new Uint8Array(mus);
+        sinModo[D.music.modo] = 0;
+        var h = sha256(sinModo);
+        (D.anteriores || []).forEach(function (a) { if (a.music === h) { r.menu = a.idioma; r.version = a.version; } });
+      } else r.version = D.version;
       if (r.menu === "otro") { r.motivo = "otro_menu"; return r; }   // otra version del menu: su mitad de la Option-ROM
       r.modo = mus[D.music.modo] ? "auto" : "manual";                //  no se sabria quitar; se parte del .DAT original
     }
@@ -121,6 +127,9 @@ var OcmMenu = (function () {
     Object.keys(P.idiomas).forEach(function (n) { mayor = Math.max(mayor, P.idiomas[n].option.length); });
     if (relleno(opt, off, off + mayor + MARGEN) >= 0) r.hueco = "libre";
     Object.keys(P.idiomas).forEach(function (n) { if (igual(opt, off, P.idiomas[n].option, -1)) r.hueco = n; });
+    if (r.hueco === "ocupado") (D.anteriores || []).forEach(function (a) {      // el trozo de una version anterior
+      if (sha256(opt.subarray(off, off + a.option.lon)) === a.option.sha) { r.hueco = "anterior"; r.viejo = a.option.lon; }
+    });
     r.fileHunter = r.wifi && r.hueco !== "ocupado";
     if (!r.main || !r.sub) { r.motivo = "no_msx2p"; return r; }
     if (r.disco !== "nextor") r.avisos.push("sin_nextor");
@@ -140,7 +149,8 @@ var OcmMenu = (function () {
     sal[MUSIC + D.music.modo] = op.auto ? 1 : 0;
     var fh = false;
     if (inf.wifi) {
-      var o = OPTION + L.off, viejo = P.idiomas[inf.hueco] ? P.idiomas[inf.hueco].option.length : 0;
+      var o = OPTION + L.off;
+      var viejo = P.idiomas[inf.hueco] ? P.idiomas[inf.hueco].option.length : inf.hueco === "anterior" ? inf.viejo : 0;
       var fin = Math.max(viejo, L.option.length) + MARGEN;
       var v = relleno(sal, o + viejo, o + fin);         // detras de lo que hubiera, todo FF o todo C9
       if (v >= 0 && (viejo || inf.hueco === "libre")) {

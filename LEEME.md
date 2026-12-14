@@ -7,8 +7,10 @@ Una BIOS de tarjeta (`OCM-BIOS.DAT`) para las máquinas con firmware **OCM-PLD 3
 que arranque el sistema:
 
 - Navegador de la tarjeta para lanzar **ROM** y **DSK**, con nombres largos, carpetas y FAT16.
-- **Ficheros ZIP**: un `.ZIP` se abre como una carpeta y sus ROM se descomprimen directas a la
-  megaram interna.
+- **Ficheros ZIP**: un `.ZIP` se abre como una carpeta. Sus ROM se descomprimen directas a la
+  megaram interna y sus **DSK** se lanzan también (pasan por un fichero de trabajo de la tarjeta).
+- **Juegos de varios discos**: los `.dsk` de un mismo juego se montan juntos y se cambia de disco
+  con las teclas 1-9.
 - **File-Hunter** (tecla **F**): busca y descarga juegos por WiFi, con el ESP8266.
 - Carga rápida: una ROM de 128 KB entra en ~1,5 s.
 
@@ -17,8 +19,9 @@ que arranque el sistema:
 | ![El navegador de la tarjeta](img/es-1-browser.png) | ![Dentro de un ZIP](img/es-2-zip.png) |
 | ![La pantalla de lanzar](img/es-3-launch.png) | ![La ayuda](img/es-4-help.png) |
 
-*El navegador de la tarjeta, el interior de un ZIP, la pantalla de lanzar y la ayuda (capturas
-hechas en openMSX con el `.DAT` v1.2, sobre una tarjeta de prueba con nombres inventados).*
+*El navegador de la tarjeta, el interior de un ZIP, la pantalla de lanzar un juego de varios discos
+y la ayuda (capturas hechas en openMSX con el `.DAT` v1.3, sobre una tarjeta de prueba con nombres
+inventados).*
 
 ## Dos formas de tenerlo
 
@@ -57,6 +60,8 @@ MSX SD Maker al elegir Nextor 3).
 
 La v1.0 llevaba Nextor 3.0 beta 2 con un driver propio; la v1.1 solo cambió ese bloque de 128 KB, y
 la v1.2 añade los `.DAT` con el menú en inglés (los de castellano son los mismos de la v1.1).
+La v1.3 solo cambia el menú: una pantalla más clara, los discos de dentro de los ZIP, los juegos de
+varios discos, el filtro de ZIP y una descompresión aproximadamente el doble de rápida.
 
 ## El parcheador web
 
@@ -76,6 +81,7 @@ se hace en tu navegador: el fichero no se envía a ningún sitio.
 - **Con el núcleo MegaSD (MSX-DOS 2) en vez de Nextor**, los `.DSK` no arrancan desde el menú, que
   los monta con Nextor.
 - Un `.DAT` que ya lleva el menú se puede volver a arrastrar para cambiarle el idioma o el modo.
+  Si lleva el de una versión anterior (v1.0 a v1.2), sale con el de la v1.3.
 - **Probado:** la página da byte a byte los mismos ficheros que los publicados aquí, y está
   comprobada con todas las BIOS ya hechas de los dos packs. **En máquina real** solo se ha probado
   la combinación del MSXBOOK (Nextor, WiFi, teclado con barra invertida); los otros teclados, el
@@ -100,17 +106,33 @@ de la flash; o vuelve a poner tu copia desde el PC. No se flashea nada.
 | Cursores | Moverse (izquierda/derecha: página) |
 | RETURN | Abrir carpeta o ZIP, o cargar la ROM/DSK; otra vez RETURN para lanzar |
 | BACKSPACE | Carpeta anterior (o salir del ZIP) |
-| R / D / A | Ver solo ROM, solo DSK o todo |
+| R / D / Z / A | Ver solo ROM, solo DSK, solo ZIP o todo (los ZIP salen con todos los filtros) |
 | TAB | Cambiar de partición |
 | M | En la pantalla de lanzar: cambiar el mapper |
 | F | File-Hunter: buscar y descargar por WiFi |
 | W | Configurar el WiFi (el menú del ESP8266) |
 | H | Ayuda |
 | ESC | Arrancar el sistema |
+| 1-9 | Con un juego de varios discos ya en marcha: cambiar de disco mientras el MSX lee (lo hace Nextor) |
 
 - **Carpetas:** hasta 112 entradas por carpeta (carpetas, ROM, DSK y ZIP).
-- **ZIP:** entradas con DEFLATE o sin comprimir, de hasta 2 MB. Solo se listan las ROM. No se
-  comprueba el CRC. Una ROM de 128 KB tarda unos 13 s; no se puede cancelar.
+- **ZIP:** entradas con DEFLATE o sin comprimir, de hasta 2 MB. Se listan las ROM y los DSK. No
+  se comprueba el CRC: un ZIP dañado que dé el tamaño correcto no se detecta. La descompresión no se
+  puede cancelar; mientras dura, el menú pone la CPU a 8 MHz y después la deja como estaba.
+- **DSK dentro de un ZIP:** discos de hasta 720K. El disco se descomprime y se guarda en un fichero
+  de trabajo de 720K, `ZIPDISK.DSK`, que es lo que monta Nextor. El menú lo busca en la carpeta
+  `TMP` y, si no está, en la raíz. Siempre es el mismo fichero: cada disco que lances desde un ZIP
+  sustituye al anterior, y lo que un juego grabe en él se pierde al lanzar otro. En el simulador, un
+  disco de 720K lleno tarda unos 75 s a 3,58 MHz; en la máquina, con la CPU a 8 MHz, menos.
+- **Si no hay `ZIPDISK.DSK`, el menú lo crea** la primera vez que hace falta: en `TMP` si la
+  carpeta existe y, si no, en la raíz. Solo en FAT16, y necesita 720K libres seguidos y una entrada
+  libre en el directorio; si no puede, avisa («Falta ZIPDISK.DSK en TMP») y basta copiar desde el PC
+  un fichero de 720K con ese nombre. Un `ZIPDISK.DSK` de 0 bytes no vale y no se sustituye. Si la
+  máquina se apaga justo mientras lo crea pueden quedar clusters perdidos, que `chkdsk` recupera.
+- **Varios discos:** los `.dsk` sueltos (no los de dentro de un ZIP) de una misma carpeta cuyos
+  nombres solo se diferencian en una cifra («Juego (Disk 1 of 3).dsk») se montan juntos, hasta 9.
+  Arranca el que elijas y se cambia con las teclas 1-9 mientras el MSX lee el disco. Si alguno de
+  los otros está fragmentado, el elegido se monta solo.
 - **Mappers:** la megaram interna hace SCC, ASCII8 y ASCII16. Los juegos Konami sin SCC se parchean
   al cargarlos para que usen los registros del SCC; alguno puede no ir.
 - **File-Hunter:** necesita el ESP8266. Las descargas van a la carpeta `FHUNT` de la tarjeta (FAT16).
@@ -119,12 +141,14 @@ de la flash; o vuelve a poner tu copia desde el PC. No se flashea nada.
 
 ## Estado
 
-- **Probado en un MSXBOOK** (13/12/2026, con la v1.0, menú en castellano): navegador, ESC al MSX-DOS, descargas con
-  File-Hunter, ZIP, lanzar juegos y la carga rápida.
-- **Sin probar en el aparato:** los `.DAT` con el Nextor 3.0.1 del pack (mismo menú), el menú en
-  inglés, lanzar un `.DSK`, la versión automática, y otras máquinas OCM.
+- **Probado en un MSXBOOK:** con la v1.0 (13/12/2026), navegador, ESC al MSX-DOS, descargas con
+  File-Hunter, ZIP, lanzar juegos y la carga rápida. Con la v1.3 (14/12/2026), la pantalla nueva,
+  lanzar un disco de dentro de un ZIP, la descompresión rápida y la creación de `ZIPDISK.DSK`.
+- **Sin probar en el aparato:** el cambio de disco en los juegos de varios discos, el filtro de
+  ZIP, el menú en inglés, la versión automática y otras máquinas OCM.
 - El resto está probado en un Z80 emulado con el MegaSD, la megaram y la tarjeta simulados,
-  y en openMSX con la BIOS real.
+  y en openMSX con la BIOS real. La creación de `ZIPDISK.DSK`, además, sobre tarjetas formateadas
+  con `mkfs.fat` y con MSX SD Maker, revisadas después con `fsck.fat` y montadas en Linux.
 
 ## Créditos y licencias
 

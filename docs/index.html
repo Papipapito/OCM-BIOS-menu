@@ -85,6 +85,7 @@
       w_si: "BIOS del ESP8266: el File-Hunter entra", w_no: "sin BIOS del ESP8266: el menú va, sin File-Hunter (tecla F)",
       w_ocupado: "BIOS del ESP8266, pero su hueco libre está ocupado: sin File-Hunter",
       e_no: "todavía no lo lleva", e_si: "ya lo lleva ({0}, {1}): puedes cambiarle el idioma o el modo",
+      e_ant: "lleva la v{2} ({0}, {1}): al descargarlo queda con la v{3}",
       m_manual: "con G", m_auto: "automático",
       r_tamano: "Este fichero no mide 512 KB: no es un OCM-BIOS.DAT.",
       r_music: "No se puede: la Music-ROM de este .DAT no es la MSX2PMUS.ROM del pack de KdL (turboR, BIOS para OCM-PLD 3.0–3.3, C-BIOS, vacía o con otra ROM en ese hueco).",
@@ -107,6 +108,7 @@
       w_si: "ESP8266 BIOS: File-Hunter fits", w_no: "no ESP8266 BIOS: the menu works, without File-Hunter (F key)",
       w_ocupado: "ESP8266 BIOS, but its free gap is in use: no File-Hunter",
       e_no: "not yet", e_si: "already there ({0}, {1}): you can change its language or mode",
+      e_ant: "it has v{2} ({0}, {1}): the download will have v{3}",
       m_manual: "with G", m_auto: "automatic",
       r_tamano: "This file is not 512 KB: it is not an OCM-BIOS.DAT.",
       r_music: "Cannot do it: the Music-ROM in this .DAT is not the MSX2PMUS.ROM from KdL's pack (turboR, BIOS for OCM-PLD 3.0–3.3, C-BIOS, blank, or another ROM in that slot).",
@@ -150,7 +152,8 @@
       if (inf.motivo !== "otro_menu") {       // con el menu de otra version no se llega a mirar la Option-ROM
         fila(dl, "wifi", t(inf.fileHunter ? "w_si" : inf.wifi ? "w_ocupado" : "w_no"), inf.fileHunter ? "ok" : "aviso");
         fila(dl, "estado", inf.menu === "no" ? t("e_no") :
-             t("e_si", inf.menu === "es" ? "castellano" : "English", t("m_" + inf.modo)));
+             t(inf.version === OCM_MENU_DATOS.version ? "e_si" : "e_ant", inf.menu === "es" ? "castellano" : "English",
+               t("m_" + inf.modo), inf.version, OCM_MENU_DATOS.version));
       }
     }
     caja.appendChild(dl);
