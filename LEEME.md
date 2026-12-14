@@ -12,6 +12,22 @@ que arranque el sistema:
 - **File-Hunter** (tecla **F**): busca y descarga juegos por WiFi, con el ESP8266.
 - Carga rápida: una ROM de 128 KB entra en ~1,5 s.
 
+| | |
+|---|---|
+| ![El navegador de la tarjeta](img/es-1-browser.png) | ![Dentro de un ZIP](img/es-2-zip.png) |
+| ![La pantalla de lanzar](img/es-3-launch.png) | ![La ayuda](img/es-4-help.png) |
+
+*El navegador de la tarjeta, el interior de un ZIP, la pantalla de lanzar y la ayuda (capturas
+hechas en openMSX con el `.DAT` v1.2, sobre una tarjeta de prueba con nombres inventados).*
+
+## Dos formas de tenerlo
+
+- **Parchear tu propio `OCM-BIOS.DAT`** en la página web:
+  **<https://papipapito.github.io/OCM-BIOS-menu/>**. Arrastras tu fichero y lo descargas con el
+  menú puesto. Tu logo de arranque, tu teclado y tu núcleo de disco (Nextor o MSX-DOS 2) se quedan
+  como están. Mira [el parcheador web](#el-parcheador-web) más abajo.
+- **Descargar un `OCM-BIOS.DAT` ya hecho** de este repositorio: las dos secciones siguientes.
+
 ## Las versiones
 
 Cada `OCM-BIOS.DAT` está en dos idiomas (los textos del menú) y en dos modos:
@@ -42,13 +58,36 @@ MSX SD Maker al elegir Nextor 3).
 La v1.0 llevaba Nextor 3.0 beta 2 con un driver propio; la v1.1 solo cambió ese bloque de 128 KB, y
 la v1.2 añade los `.DAT` con el menú en inglés (los de castellano son los mismos de la v1.1).
 
+## El parcheador web
+
+<https://papipapito.github.io/OCM-BIOS-menu/> pone el menú en el `OCM-BIOS.DAT` que ya usas. Todo
+se hace en tu navegador: el fichero no se envía a ningún sitio.
+
+- **Qué cambia:** el bloque del MSX-MUSIC (donde va el menú) y, si tu `.DAT` lleva la BIOS WiFi del
+  ESP8266, un hueco libre de la Option-ROM para el File-Hunter. Nada más: el logo de arranque, la
+  BIOS principal y el teclado, el núcleo de disco, la Extra-ROM y los Kanji quedan byte a byte.
+- **Qué se pierde:** el `CALL MUSIC` del BASIC, igual que en los `.DAT` de aquí. La página no sabe
+  quitar el menú: **guarda tu fichero original**.
+- **Qué ficheros admite:** la BIOS MSX2+ para OCM-PLD 3.4 o posterior hecha con el OCM-SDBIOS Pack
+  de KdL (comprobados el 3.8.1 y el 3.8.5: 168 de las BIOS ya hechas del pack, con cualquiera de
+  sus teclados, con WiFi o sin ella). Rechaza las de turboR, la C-BIOS y las BIOS para OCM-PLD 3.0–3.3,
+  y dice por qué.
+- **Sin la BIOS del ESP8266** en el `.DAT`, el menú funciona pero el File-Hunter (tecla F) no.
+- **Con el núcleo MegaSD (MSX-DOS 2) en vez de Nextor**, los `.DSK` no arrancan desde el menú, que
+  los monta con Nextor.
+- Un `.DAT` que ya lleva el menú se puede volver a arrastrar para cambiarle el idioma o el modo.
+- **Probado:** la página da byte a byte los mismos ficheros que los publicados aquí, y está
+  comprobada con todas las BIOS ya hechas de los dos packs. **En máquina real** solo se ha probado
+  la combinación del MSXBOOK (Nextor, WiFi, teclado con barra invertida); los otros teclados, el
+  núcleo MegaSD y las BIOS sin WiFi están sin probar.
+
 ## Instalación
 
 1. Parte de una tarjeta que ya arranque tu máquina (hecha con el `sdcreate` de KdL o con
    [MSX SD Maker](https://github.com/Papipapito/SD_Maker)) y **guarda una copia de su `OCM-BIOS.DAT`**.
-2. Copia encima el `OCM-BIOS.DAT` de `es/manual/` o de `es/automatico/` (o los de `en/`, con el
-   menú en inglés). Ha de quedar en la raíz, y los 512 KB seguidos: en una tarjeta recién hecha
-   basta con sustituir el fichero.
+2. Copia encima el `OCM-BIOS.DAT` que te ha dado el parcheador web, o el de `es/manual/` o
+   `es/automatico/` (o los de `en/`, con el menú en inglés). Ha de quedar en la raíz, y los
+   512 KB seguidos: en una tarjeta recién hecha basta con sustituir el fichero.
 3. Apaga del todo, o haz la **pulsación larga del reset**: un reset normal no recarga la BIOS.
 
 Si algo va mal: pulsación larga del reset y un clic más durante el parpadeo inicial arranca la BIOS

@@ -11,6 +11,22 @@ OneChipBook, Zemmix Neo and the like) with an **SD menu** that runs before the s
 - **File-Hunter** (**F** key): search and download games over WiFi, with the ESP8266.
 - Fast loading: a 128 KB ROM loads in about 1.5 s.
 
+| | |
+|---|---|
+| ![The card browser](img/en-1-browser.png) | ![Inside a ZIP file](img/en-2-zip.png) |
+| ![The launch screen](img/en-3-launch.png) | ![The help screen](img/en-4-help.png) |
+
+*The card browser, the inside of a ZIP, the launch screen and the help (captured in openMSX with
+the v1.2 `.DAT`, on a test card with made-up file names).*
+
+## Two ways to get it
+
+- **Patch your own `OCM-BIOS.DAT`** on the web page:
+  **<https://papipapito.github.io/OCM-BIOS-menu/>**. Drop your file on it and download it with the
+  menu added. Your boot logo, keyboard layout and disk kernel (Nextor or MSX-DOS 2) stay as they
+  are. See [the web patcher](#the-web-patcher) below.
+- **Download a ready-made `OCM-BIOS.DAT`** from this repository: see the next two sections.
+
 ## The versions
 
 Each `OCM-BIOS.DAT` comes in two languages (the menu texts) and two modes:
@@ -42,13 +58,35 @@ them when you choose Nextor 3).
 v1.0 carried Nextor 3.0 beta 2 with a custom driver; v1.1 only changed that 128 KB block, and v1.2
 adds the `.DAT` files with the menu in English (the Spanish ones are the same as in v1.1).
 
+## The web patcher
+
+<https://papipapito.github.io/OCM-BIOS-menu/> adds the menu to the `OCM-BIOS.DAT` you already use.
+It runs in your browser: the file is not sent anywhere.
+
+- **What it changes:** the MSX-MUSIC block (where the menu lives) and, if your `.DAT` carries the
+  ESP8266 WiFi BIOS, a free gap in the Option-ROM for File-Hunter. Nothing else: the boot logo, the
+  main BIOS and keyboard, the disk kernel, the Extra-ROM and the Kanji stay byte for byte.
+- **What you lose:** `CALL MUSIC` in BASIC, as in the `.DAT` files here. The page cannot remove the
+  menu: **keep your original file**.
+- **Which files it accepts:** the MSX2+ BIOS for OCM-PLD 3.4 or later built from KdL's OCM-SDBIOS
+  Pack (3.8.1 and 3.8.5 checked: 168 of the pack's ready-made BIOS, with any of its keyboards,
+  with or without WiFi). It refuses turboR, C-BIOS and the BIOS for OCM-PLD 3.0–3.3, and says why.
+- **Without the ESP8266 BIOS** in the `.DAT`, the menu works but File-Hunter (the F key) does not.
+- **With the MegaSD kernel (MSX-DOS 2) instead of Nextor**, `.DSK` files cannot be started from
+  the menu, which mounts them with Nextor.
+- A `.DAT` that already has the menu can be dropped again to change the language or the mode.
+- **Tested:** the page gives byte for byte the same files as the ones published here, and it has
+  been checked against every ready-made BIOS of both packs. **On real hardware** only the MSXBOOK
+  combination has been tried (Nextor, WiFi, backslash keyboard); the other keyboards, the MegaSD
+  kernel and the BIOS without WiFi are untested.
+
 ## Installation
 
 1. Start from a card that already boots your machine (made with KdL's `sdcreate` or with
    [MSX SD Maker](https://github.com/Papipapito/SD_Maker)) and **keep a copy of its `OCM-BIOS.DAT`**.
-2. Copy the `OCM-BIOS.DAT` from `en/manual/` or `en/automatic/` over it (or the ones in `es/`, with
-   the menu in Spanish). It must sit in the root, with its 512 KB contiguous: on a freshly made
-   card, replacing the file is enough.
+2. Copy over it the `OCM-BIOS.DAT` you got from the web patcher, or the one in `en/manual/` or
+   `en/automatic/` (or the ones in `es/`, with the menu in Spanish). It must sit in the root,
+   with its 512 KB contiguous: on a freshly made card, replacing the file is enough.
 3. Power off completely, or do the **long press on reset**: a normal reset does not reload the BIOS.
 
 If something goes wrong: long-press reset and click once more during the initial blinking to boot

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCM BIOS menu</title>
+<style>
+  :root { --fondo:#f6f5f1; --papel:#fff; --tinta:#1d1d1b; --gris:#6b6a65; --raya:#d9d7cf; --ok:#1f6f43; --mal:#a3312a; --aviso:#8a5a00; --acento:#2456a6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo:#17181a; --papel:#202225; --tinta:#ecebe6; --gris:#9d9b94; --raya:#383a3f; --ok:#6fcf97; --mal:#f08a80; --aviso:#e0b252; --acento:#8ab4f8; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fondo); color:var(--tinta); font:16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  header { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; }
+  h1 { font-size:1.5rem; margin:0 0 .25rem; }
+  p { margin:.5rem 0; }
+  .nota { color:var(--gris); font-size:.9rem; }
+  button, select { font:inherit; color:inherit; }
+  .idioma { background:none; border:1px solid var(--raya); border-radius:.4rem; padding:.15rem .6rem; cursor:pointer; }
+  #zona { margin:1.5rem 0 1rem; padding:2.5rem 1rem; text-align:center; background:var(--papel); border:2px dashed var(--raya); border-radius:.75rem; cursor:pointer; }
+  #zona.encima { border-color:var(--acento); }
+  #zona strong { display:block; font-size:1.1rem; }
+  #informe, #opciones { background:var(--papel); border:1px solid var(--raya); border-radius:.75rem; padding:1rem 1.25rem; margin:1rem 0; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:0; }
+  dt { color:var(--gris); } dd { margin:0; }
+  .ok { color:var(--ok); } .mal { color:var(--mal); } .aviso { color:var(--aviso); }
+  fieldset { border:0; padding:0; margin:0 0 .75rem; }
+  legend { padding:0; color:var(--gris); font-size:.9rem; }
+  label { margin-right:1.25rem; white-space:nowrap; }
+  #bajar { background:var(--acento); color:#fff; border:0; border-radius:.5rem; padding:.6rem 1.25rem; font-weight:600; cursor:pointer; }
+  @media (prefers-color-scheme: dark) { #bajar { color:#111; } }
+  footer { margin-top:2.5rem; padding-top:1rem; border-top:1px solid var(--raya); }
+  a { color:var(--acento); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>OCM BIOS menu</h1>
+    <button class="idioma" id="cambiar" type="button">English</button>
+  </header>
+  <p data-t="intro"></p>
+  <div id="zona" tabindex="0" role="button">
+    <strong data-t="suelta"></strong>
+    <span class="nota" data-t="suelta2"></span>
+    <input id="fichero" type="file" hidden>
+  </div>
+  <p class="nota" data-t="local"></p>
+  <div id="informe" hidden></div>
+  <div id="opciones" hidden>
+    <fieldset><legend data-t="q_idioma"></legend>
+      <label><input type="radio" name="idioma" value="es"> Castellano</label>
+      <label><input type="radio" name="idioma" value="en"> English</label>
+    </fieldset>
+    <fieldset><legend data-t="q_modo"></legend>
+      <label><input type="radio" name="modo" value="manual" checked> <span data-t="manual"></span></label>
+      <label><input type="radio" name="modo" value="auto"> <span data-t="auto"></span></label>
+    </fieldset>
+    <label id="l_forzar" hidden><input type="checkbox" id="forzar"> <span data-t="forzar"></span></label>
+    <p><button id="bajar" type="button" data-t="bajar"></button> <span class="nota" id="hecho"></span></p>
+    <p class="nota" data-t="copia"></p>
+  </div>
+  <footer class="nota">OCM BIOS menu <span id="version"></span> · <a id="e_repo" href="https://github.com/Papipapito/OCM-BIOS-menu" data-t="repo"></a> · <a id="e_lic" href="#" data-t="licencias"></a></footer>
+</main>
+<script src="datos.js"></script>
+<script src="parchear.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = {
+    es: {
+      intro: "Pone el menú de la SD en tu OCM-BIOS.DAT (1chipMSX, MSXBOOK y compatibles). Tu logo, tu teclado y tu Nextor se quedan como están; solo se pierde la orden CALL MUSIC del BASIC (el sonido FM sigue funcionando).",
+      suelta: "Arrastra aquí tu OCM-BIOS.DAT", suelta2: "o pulsa para elegirlo",
+      local: "Todo se hace en tu navegador: el fichero no se envía a ningún sitio.",
+      q_idioma: "Idioma del menú", q_modo: "Cómo se abre",
+      manual: "Manteniendo G al arrancar", auto: "Siempre al arrancar",
+      forzar: "Ponerlo de todos modos (no probado en esta BIOS)",
+      bajar: "Descargar OCM-BIOS.DAT", copia: "Guarda tu fichero original: es la forma de quitar el menú.",
+      hecho: "Descargado: {0}.", con_fh: "con File-Hunter", sin_fh: "sin File-Hunter",
+      fichero: "Fichero", tipo: "BIOS", disco: "Disco", wifi: "Wi-Fi", estado: "Menú",
+      t_msx2p: "MSX2+ para OCM-PLD 3.4 o posterior, teclado {0}", t_otra: "no es la MSX2+ del pack de KdL",
+      d_nextor: "Nextor", d_megasd: "MegaSD (MSX-DOS 2): sin probar; los .dsk no arrancan desde el menú, que necesita Nextor",
+      w_si: "BIOS del ESP8266: el File-Hunter entra", w_no: "sin BIOS del ESP8266: el menú va, sin File-Hunter (tecla F)",
+      w_ocupado: "BIOS del ESP8266, pero su hueco libre está ocupado: sin File-Hunter",
+      e_no: "todavía no lo lleva", e_si: "ya lo lleva ({0}, {1}): puedes cambiarle el idioma o el modo",
+      m_manual: "con G", m_auto: "automático",
+      r_tamano: "Este fichero no mide 512 KB: no es un OCM-BIOS.DAT.",
+      r_music: "No se puede: la Music-ROM de este .DAT no es la MSX2PMUS.ROM del pack de KdL (turboR, BIOS para OCM-PLD 3.0–3.3, C-BIOS, vacía o con otra ROM en ese hueco).",
+      r_no_msx2p: "Este .DAT es de MSX1 o MSX2, o lleva una BIOS principal que no conozco. El menú solo está probado en la MSX2+.",
+      r_otro_menu: "Este .DAT lleva el menú de otra versión. Parte de tu .DAT original.",
+      repo: "Qué es y cómo se usa", licencias: "Créditos y licencias"
+    },
+    en: {
+      intro: "Adds the SD menu to your OCM-BIOS.DAT (1chipMSX, MSXBOOK and compatibles). Your logo, keyboard layout and Nextor stay as they are; only the BASIC command CALL MUSIC is lost (FM sound keeps working).",
+      suelta: "Drop your OCM-BIOS.DAT here", suelta2: "or click to choose it",
+      local: "Everything happens in your browser: the file is not sent anywhere.",
+      q_idioma: "Menu language", q_modo: "How it opens",
+      manual: "Holding G at boot", auto: "Always at boot",
+      forzar: "Add it anyway (not tested on this BIOS)",
+      bajar: "Download OCM-BIOS.DAT", copia: "Keep your original file: that is how you remove the menu.",
+      hecho: "Downloaded: {0}.", con_fh: "with File-Hunter", sin_fh: "without File-Hunter",
+      fichero: "File", tipo: "BIOS", disco: "Disk", wifi: "Wi-Fi", estado: "Menu",
+      t_msx2p: "MSX2+ for OCM-PLD 3.4 or later, {0} keyboard", t_otra: "not the MSX2+ from KdL's pack",
+      d_nextor: "Nextor", d_megasd: "MegaSD (MSX-DOS 2): untested; .dsk files cannot be started from the menu, which needs Nextor",
+      w_si: "ESP8266 BIOS: File-Hunter fits", w_no: "no ESP8266 BIOS: the menu works, without File-Hunter (F key)",
+      w_ocupado: "ESP8266 BIOS, but its free gap is in use: no File-Hunter",
+      e_no: "not yet", e_si: "already there ({0}, {1}): you can change its language or mode",
+      m_manual: "with G", m_auto: "automatic",
+      r_tamano: "This file is not 512 KB: it is not an OCM-BIOS.DAT.",
+      r_music: "Cannot do it: the Music-ROM in this .DAT is not the MSX2PMUS.ROM from KdL's pack (turboR, BIOS for OCM-PLD 3.0–3.3, C-BIOS, blank, or another ROM in that slot).",
+      r_no_msx2p: "This .DAT is MSX1 or MSX2, or has a main BIOS I do not know. The menu is only tested on MSX2+.",
+      r_otro_menu: "This .DAT has another version of the menu. Start from your original .DAT.",
+      repo: "What it is and how to use it", licencias: "Credits and licences"
+    }
+  };
+  var lang = (navigator.language || "es").slice(0, 2) === "es" ? "es" : "en";
+  var dat = null, nombre = "", inf = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function t(k) {
+    var s = T[lang][k] || k, a = arguments;
+    return s.replace(/\{(\d)\}/g, function (_, n) { return a[+n + 1]; });
+  }
+  function pintar() {
+    document.documentElement.lang = lang;
+    $("cambiar").textContent = lang === "es" ? "English" : "Castellano";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (e) { e.textContent = t(e.getAttribute("data-t")); });
+    var gh = "https://github.com/Papipapito/OCM-BIOS-menu";
+    $("e_repo").href = gh + (lang === "es" ? "/blob/main/LEEME.md" : "#readme");
+    $("e_lic").href = gh + "/blob/main/" + (lang === "es" ? "LICENCIAS.md" : "LICENSES.md");
+    $("version").textContent = "v" + OCM_MENU_DATOS.version;
+    informe();
+  }
+  function fila(dl, k, v, clase) {
+    var dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = t(k); dd.textContent = v; if (clase) dd.className = clase;
+    dl.appendChild(dt); dl.appendChild(dd);
+  }
+  function informe() {
+    var caja = $("informe");
+    if (!dat) { caja.hidden = true; $("opciones").hidden = true; return; }
+    caja.hidden = false; caja.textContent = "";
+    var dl = document.createElement("dl");
+    fila(dl, "fichero", nombre);
+    var puede = inf.ok || inf.motivo === "no_msx2p";
+    if (inf.motivo !== "tamano" && inf.motivo !== "music") {
+      fila(dl, "tipo", inf.main && inf.sub ? t("t_msx2p", inf.main) : t("t_otra"), inf.main && inf.sub ? "ok" : "aviso");
+      fila(dl, "disco", t(inf.disco === "nextor" ? "d_nextor" : "d_megasd"), inf.disco === "nextor" ? "ok" : "aviso");
+      if (inf.motivo !== "otro_menu") {       // con el menu de otra version no se llega a mirar la Option-ROM
+        fila(dl, "wifi", t(inf.fileHunter ? "w_si" : inf.wifi ? "w_ocupado" : "w_no"), inf.fileHunter ? "ok" : "aviso");
+        fila(dl, "estado", inf.menu === "no" ? t("e_no") :
+             t("e_si", inf.menu === "es" ? "castellano" : "English", t("m_" + inf.modo)));
+      }
+    }
+    caja.appendChild(dl);
+    if (!inf.ok) {
+      var p = document.createElement("p");
+      p.className = puede ? "aviso" : "mal"; p.textContent = t("r_" + inf.motivo);
+      caja.appendChild(p);
+    }
+    $("opciones").hidden = !puede;
+    $("l_forzar").hidden = inf.ok;
+    $("bajar").disabled = !inf.ok && !$("forzar").checked;
+  }
+  function abrir(f) {
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      dat = new Uint8Array(r.result); nombre = f.name;
+      inf = OcmMenu.analizar(dat, OCM_MENU_DATOS);
+      $("forzar").checked = false; $("hecho").textContent = "";
+      var idi = inf.menu === "es" || inf.menu === "en" ? inf.menu : lang;
+      document.querySelector('input[name=idioma][value=' + idi + ']').checked = true;
+      document.querySelector('input[name=modo][value=' + (inf.modo || "manual") + ']').checked = true;
+      informe();
+    };
+    r.readAsArrayBuffer(f);
+  }
+  function hacer() {                      // -> {dat, fileHunter} con las opciones marcadas
+    return OcmMenu.parchear(dat, OCM_MENU_DATOS, {
+      idioma: document.querySelector("input[name=idioma]:checked").value,
+      auto: document.querySelector("input[name=modo]:checked").value === "auto",
+      forzar: $("forzar").checked });
+  }
+  window.OcmPagina = { abrir: abrir, hacer: hacer };      // para probar la pagina desde fuera
+  var zona = $("zona");
+  zona.addEventListener("click", function () { $("fichero").click(); });
+  zona.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fichero").click(); } });
+  $("fichero").addEventListener("change", function () { abrir(this.files[0]); this.value = ""; });
+  ["dragenter", "dragover"].forEach(function (n) { window.addEventListener(n, function (e) { e.preventDefault(); zona.classList.add("encima"); }); });
+  ["dragleave", "drop"].forEach(function (n) { window.addEventListener(n, function (e) { e.preventDefault(); zona.classList.remove("encima"); }); });
+  window.addEventListener("drop", function (e) { abrir(e.dataTransfer.files[0]); });
+  $("forzar").addEventListener("change", informe);
+  $("cambiar").addEventListener("click", function () { lang = lang === "es" ? "en" : "es"; pintar(); });
+  $("bajar").addEventListener("click", function () {
+    var r = hacer(), a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([r.dat], { type: "application/octet-stream" }));
+    a.download = "OCM-BIOS.DAT";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    $("hecho").textContent = t("hecho", t(r.fileHunter ? "con_fh" : "sin_fh"));
+  });
+  document.querySelector("input[name=idioma][value=" + lang + "]").checked = true;
+  pintar();
+})();
+</script>
+</body>
+</html>
